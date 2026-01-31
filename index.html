@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Для тебя 🤍</title>
+    <style>
+        :root {
+            --bg-dark: #0a0a12;
+            --accent-pink: #ff6b9d;
+            --accent-purple: #a855f7;
+            --accent-blue: #3b82f6;
+            --glow-pink: rgba(255, 107, 157, 0.5);
+            --glow-purple: rgba(168, 85, 247, 0.4);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.75);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== INTRO SCREEN ===== */
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a15, #1a0a20, #0a0a15);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-heart {
+            font-size: 80px;
+            margin-bottom: 30px;
+            animation: introHeartPulse 1.5s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(255, 107, 157, 0.6));
+        }
+
+        @keyframes introHeartPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+        }
+
+        .intro-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #fff, var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .intro-subtext {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            text-align: center;
+            animation: introPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes introPulse {
+
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .intro-hint {
+            position: absolute;
+            bottom: 40px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        #starsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        #heartsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .warm-wave {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255, 107, 157, 0.3), transparent 70%);
+            opacity: 0;
+            z-index: 2;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .warm-wave.active {
+            animation: warmPulse 1.5s ease-out forwards;
+        }
+
+        @keyframes warmPulse {
+            0% {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(2);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 24px 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .section {
+            width: 100%;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hero-title {
+            font-size: clamp(2.5rem, 10vw, 3.5rem);
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(135deg, #ffffff, var(--accent-pink), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .hero-title::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(ellipse, var(--glow-pink), transparent 60%);
+            z-index: -1;
+            opacity: 0.5;
+            filter: blur(20px);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-top: 12px;
+            font-weight: 400;
+        }
+
+        .heart-container {
+            width: 180px;
+            height: 160px;
+            margin: 20px auto;
+            position: relative;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #heartCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .easter-egg {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.85rem;
+            color: var(--accent-pink);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            white-space: nowrap;
+            text-shadow: 0 0 20px var(--glow-pink);
+        }
+
+        .easter-egg.show {
+            opacity: 1;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 28px 24px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .message-text {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .message-text .highlight {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .message-text .love {
+            color: var(--accent-pink);
+            font-weight: 600;
+        }
+
+        .message-text p {
+            margin-bottom: 12px;
+        }
+
+        .message-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-primary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 18px 32px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                0 4px 24px var(--glow-pink),
+                0 0 60px rgba(168, 85, 247, 0.2);
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before,
+        .btn-primary:active::before {
+            left: 100%;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .hug-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 24px 36px;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .hug-notification.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .letter-card {
+            display: none;
+            background: linear-gradient(145deg, rgba(20, 20, 35, 0.95), rgba(30, 20, 40, 0.95));
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 107, 157, 0.3);
+            border-radius: 28px;
+            padding: 36px 28px;
+            text-align: center;
+            box-shadow:
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 80px var(--glow-pink),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: letterAppear 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .letter-card.show {
+            display: block;
+        }
+
+        @keyframes letterAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .letter-text {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        .letter-text p {
+            margin-bottom: 16px;
+        }
+
+        .letter-text .emoji-large {
+            font-size: 2rem;
+            display: block;
+            margin-top: 20px;
+        }
+
+        .footer {
+            margin-top: 40px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.4);
+            text-align: center;
+            font-style: italic;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkleAnim 1s ease-out forwards;
+        }
+
+        @keyframes sparkleAnim {
+            0% {
+                opacity: 1;
+                transform: scale(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: scale(0.5) translateY(-20px);
+            }
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding-top: 60px;
+            }
+        }
+
+        .burst-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(255, 107, 157, 0.2), transparent 60%);
+            opacity: 0;
+            z-index: 5;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .burst-overlay.active {
+            animation: burstGlow 1s ease-out forwards;
+        }
+
+        @keyframes burstGlow {
+            0% {
+                opacity: 0;
+            }
+
+            30% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* ===== CUTE CAT (SVG-based) ===== */
+        .cute-cat {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 90px;
+            height: 90px;
+            z-index: 50;
+            cursor: pointer;
+            filter: drop-shadow(0 4px 20px rgba(255, 107, 157, 0.5));
+            animation: catFloat 3s ease-in-out infinite;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes catFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .cute-cat:active {
+            transform: scale(0.95);
+        }
+
+        .cat-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .cat-heart-popup {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            font-size: 24px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .cat-heart-popup.show {
+            animation: heartPop 1.2s ease forwards;
+        }
+
+        @keyframes heartPop {
+            0% {
+                transform: translateX(-50%) scale(0) translateY(0);
+                opacity: 0;
+            }
+
+            20% {
+                transform: translateX(-50%) scale(1.3) translateY(-10px);
+                opacity: 1;
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1) translateY(-20px);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateX(-50%) scale(0.8) translateY(-40px);
+                opacity: 0;
+            }
+        }
+
+        .cat-message {
+            position: absolute;
+            bottom: 100px;
+            right: 0;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px 16px 4px 16px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            opacity: 0;
+            transform: scale(0.8) translateY(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .cat-message.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .cat-eye-pupil {
+            animation: catBlink 4s ease infinite;
+            transform-origin: center;
+        }
+
+        @keyframes catBlink {
+
+            0%,
+            45%,
+            55%,
+            100% {
+                transform: scaleY(1);
+            }
+
+            50% {
+                transform: scaleY(0.1);
+            }
+        }
+
+        /* Music indicator */
+        .music-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        .music-indicator.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .music-indicator:active {
+            transform: scale(0.95);
+        }
+
+        .music-icon {
+            font-size: 1.1rem;
+        }
+
+        .music-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 14px;
+        }
+
+        .music-bar {
+            width: 3px;
+            background: var(--accent-pink);
+            border-radius: 2px;
+            animation: musicBarAnim 0.5s ease infinite alternate;
+        }
+
+        .music-bar:nth-child(1) {
+            height: 40%;
+            animation-delay: 0s;
+        }
+
+        .music-bar:nth-child(2) {
+            height: 100%;
+            animation-delay: 0.15s;
+        }
+
+        .music-bar:nth-child(3) {
+            height: 60%;
+            animation-delay: 0.3s;
+        }
+
+        @keyframes musicBarAnim {
+            from {
+                transform: scaleY(0.4);
+            }
+
+            to {
+                transform: scaleY(1);
+            }
+        }
+
+        .music-indicator.paused .music-bar {
+            animation: none;
+            height: 30%;
+        }
+
+        .music-indicator.paused .music-icon::after {
+            content: ' ❚❚';
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="introScreen">
+        <div class="intro-heart">💖</div>
+        <div class="intro-text">Даша</div>
+        <div class="intro-subtext">Нажми, чтобы открыть...</div>
+        <div class="intro-hint">🎵 с музыкой</div>
+    </div>
+
+    <canvas id="starsCanvas"></canvas>
+    <canvas id="heartsCanvas"></canvas>
+    <div class="warm-wave" id="warmWave"></div>
+    <div class="burst-overlay" id="burstOverlay"></div>
+
+    <audio id="bgMusic" preload="auto" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Indicator -->
+    <div class="music-indicator" id="musicIndicator">
+        <span class="music-icon">🎵</span>
+        <div class="music-bars">
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+            <div class="music-bar"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Section 1: Hero -->
+        <section class="section" id="section1">
+            <h1 class="hero-title">Даша 🤍</h1>
+            <p class="subtitle">Открой на секунду... это для тебя</p>
+        </section>
+
+        <!-- Heart -->
+        <div class="heart-container" id="heartContainer">
+            <canvas id="heartCanvas"></canvas>
+            <div class="easter-egg" id="easterEgg">P.S. Ты — моя лучшая удача ✨</div>
+        </div>
+
+        <!-- Section 2 -->
+        <section class="section glass-card" id="section2">
+            <div class="message-text">
+                <p><span class="love">Я тебя люблю. Очень.</span></p>
+                <p>Если я иногда раздражительный или пропадаю — это не потому что остыл.</p>
+                <p><span class="highlight">Это усталость, мысли и дела.</span></p>
+            </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="section glass-card" id="section3">
+            <div class="message-text">
+                <p>Я сейчас много работаю над сервисом.</p>
+                <p>Иногда меня съедают задачи и долги давят.</p>
+                <p><span class="love">Но ты — мой самый важный человек.</span></p>
+            </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="section glass-card" id="section4">
+            <div class="message-text">
+                <p>Я делаю это, чтобы нам было спокойнее.</p>
+                <p><span class="highlight">И я всё равно выбираю тебя — каждый день.</span></p>
+            </div>
+        </section>
+
+        <!-- Buttons -->
+        <section class="section" id="section5"
+            style="display: flex; flex-direction: column; gap: 16px; align-items: center;">
+            <button class="btn-primary" id="mainBtn">
+                Нажми сюда, Даш 💖
+            </button>
+            <button class="btn-secondary" id="hugBtn">
+                Обнимашка 🤍
+            </button>
+        </section>
+
+        <!-- Letter (hidden) -->
+        <section class="section letter-card" id="letterCard">
+            <div class="letter-text">
+                <p>Я рядом.</p>
+                <p>Спасибо, что терпишь мои загрузы.</p>
+                <p>Я скоро разгружусь — и мы наверстаем 💕</p>
+                <p>Обнимаю. Держу за руку.</p>
+                <span class="emoji-large">💕</span>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="section footer" id="section6">
+            — Твой человек
+        </footer>
+    </div>
+
+    <div class="hug-notification" id="hugNotification">
+        Обнимашка отправлена 💗
+    </div>
+
+    <!-- Cute Cat (SVG) -->
+    <div class="cute-cat" id="cuteCat">
+        <svg class="cat-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="70" rx="30" ry="22" fill="url(#catGradient)" />
+            <path d="M75 75 Q95 60 90 45 Q88 40 85 42 Q82 55 70 68" fill="url(#catGradient)" stroke="none">
+                <animateTransform attributeName="transform" type="rotate" values="-5 75 75;5 75 75;-5 75 75" dur="2s"
+                    repeatCount="indefinite" />
+            </path>
+            <ellipse cx="50" cy="38" rx="28" ry="25" fill="url(#catGradient)" />
+            <path d="M25 25 L30 5 L42 22 Z" fill="url(#catGradient)" />
+            <path d="M28 22 L32 10 L39 20 Z" fill="#ffb3c6" />
+            <path d="M75 25 L70 5 L58 22 Z" fill="url(#catGradient)" />
+            <path d="M72 22 L68 10 L61 20 Z" fill="#ffb3c6" />
+            <ellipse class="cat-eye-pupil" cx="38" cy="38" rx="8" ry="10" fill="#3a3a4a" />
+            <ellipse class="cat-eye-pupil" cx="62" cy="38" rx="8" ry="10" fill="#3a3a4a" />
+            <circle cx="35" cy="35" r="3" fill="white" />
+            <circle cx="59" cy="35" r="3" fill="white" />
+            <circle cx="40" cy="40" r="1.5" fill="white" />
+            <circle cx="64" cy="40" r="1.5" fill="white" />
+            <path d="M50 48 L47 52 L53 52 Z" fill="#ff8fa3" />
+            <path d="M50 52 Q50 56 46 58" stroke="#ff8fa3" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M50 52 Q50 56 54 58" stroke="#ff8fa3" stroke-width="2" fill="none" stroke-linecap="round" />
+            <ellipse cx="28" cy="48" rx="6" ry="4" fill="rgba(255,150,180,0.5)" />
+            <ellipse cx="72" cy="48" rx="6" ry="4" fill="rgba(255,150,180,0.5)" />
+            <line x1="15" y1="45" x2="30" y2="48" stroke="#ddd" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="15" y1="52" x2="30" y2="52" stroke="#ddd" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="70" y1="48" x2="85" y2="45" stroke="#ddd" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="70" y1="52" x2="85" y2="52" stroke="#ddd" stroke-width="1.5" stroke-linecap="round" />
+            <ellipse cx="35" cy="88" rx="10" ry="7" fill="url(#catGradient)" />
+            <ellipse cx="65" cy="88" rx="10" ry="7" fill="url(#catGradient)" />
+            <ellipse cx="35" cy="90" rx="4" ry="3" fill="#ffb3c6" />
+            <ellipse cx="65" cy="90" rx="4" ry="3" fill="#ffb3c6" />
+            <defs>
+                <linearGradient id="catGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#ffd4e0" />
+                    <stop offset="50%" style="stop-color:#ffb6c8" />
+                    <stop offset="100%" style="stop-color:#ffa0b8" />
+                </linearGradient>
+            </defs>
+        </svg>
+        <div class="cat-heart-popup" id="catHeart">💕</div>
+        <div class="cat-message" id="catMessage">Мяу! Люблю тебя~ 💖</div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const $ = (sel) => document.querySelector(sel);
+            const $$ = (sel) => document.querySelectorAll(sel);
+
+            function vibrate(pattern) {
+                if (navigator.vibrate) {
+                    try { navigator.vibrate(pattern); } catch (e) { }
+                }
+            }
+
+            function throttle(fn, wait) {
+                let last = 0;
+                return function (...args) {
+                    const now = Date.now();
+                    if (now - last >= wait) {
+                        last = now;
+                        fn.apply(this, args);
+                    }
+                };
+            }
+
+            // ===== Audio =====
+            const bgMusic = $('#bgMusic');
+            const musicIndicator = $('#musicIndicator');
+            let musicStarted = false;
+            let isPlaying = false;
+
+            bgMusic.volume = 0.3;
+
+            function startMusic() {
+                if (musicStarted) return;
+                musicStarted = true;
+
+                bgMusic.play().then(() => {
+                    isPlaying = true;
+                    musicIndicator.classList.add('visible');
+                    musicIndicator.classList.remove('paused');
+                }).catch(err => {
+                    console.log('Music autoplay blocked:', err);
+                });
+            }
+
+            function toggleMusic() {
+                if (isPlaying) {
+                    bgMusic.pause();
+                    isPlaying = false;
+                    musicIndicator.classList.add('paused');
+                } else {
+                    bgMusic.play().then(() => {
+                        isPlaying = true;
+                        musicIndicator.classList.remove('paused');
+                    });
+                }
+            }
+
+            musicIndicator.addEventListener('click', toggleMusic);
+
+            // ===== Intro Screen =====
+            const introScreen = $('#introScreen');
+            let introClicked = false;
+
+            introScreen.addEventListener('click', () => {
+                if (introClicked) return;
+                introClicked = true;
+
+                vibrate(50);
+                startMusic();
+                introScreen.classList.add('hidden');
+
+                // Start animations after intro
+                setTimeout(() => {
+                    initAnimations();
+                    revealSections();
+                }, 300);
+            });
+
+            // ===== Stars Canvas =====
+            const starsCanvas = $('#starsCanvas');
+            const starsCtx = starsCanvas.getContext('2d');
+            let stars = [];
+            let parallaxX = 0, parallaxY = 0;
+
+            function resizeStarsCanvas() {
+                starsCanvas.width = window.innerWidth;
+                starsCanvas.height = window.innerHeight;
+                initStars();
+            }
+
+            function initStars() {
+                stars = [];
+                const count = Math.min(150, Math.floor(window.innerWidth * window.innerHeight / 5000));
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * starsCanvas.width,
+                        y: Math.random() * starsCanvas.height,
+                        r: Math.random() * 1.5 + 0.5,
+                        alpha: Math.random() * 0.5 + 0.3,
+                        twinkleSpeed: Math.random() * 0.02 + 0.01,
+                        twinklePhase: Math.random() * Math.PI * 2,
+                        depth: Math.random() * 0.5 + 0.5
+                    });
+                }
+            }
+
+            function drawStars(time) {
+                starsCtx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+
+                const grad = starsCtx.createRadialGradient(
+                    starsCanvas.width / 2, starsCanvas.height / 2, 0,
+                    starsCanvas.width / 2, starsCanvas.height / 2, starsCanvas.width
+                );
+                grad.addColorStop(0, '#0f0f1a');
+                grad.addColorStop(0.5, '#0a0a12');
+                grad.addColorStop(1, '#050508');
+                starsCtx.fillStyle = grad;
+                starsCtx.fillRect(0, 0, starsCanvas.width, starsCanvas.height);
+
+                stars.forEach(star => {
+                    const twinkle = Math.sin(time * star.twinkleSpeed + star.twinklePhase) * 0.3 + 0.7;
+                    const px = star.x + parallaxX * star.depth * 30;
+                    const py = star.y + parallaxY * star.depth * 30;
+
+                    starsCtx.beginPath();
+                    starsCtx.arc(px, py, star.r, 0, Math.PI * 2);
+                    starsCtx.fillStyle = `rgba(255, 255, 255, ${star.alpha * twinkle})`;
+                    starsCtx.fill();
+
+                    if (star.r > 1) {
+                        starsCtx.beginPath();
+                        starsCtx.arc(px, py, star.r * 3, 0, Math.PI * 2);
+                        const glowGrad = starsCtx.createRadialGradient(px, py, 0, px, py, star.r * 3);
+                        glowGrad.addColorStop(0, `rgba(200, 180, 255, ${star.alpha * twinkle * 0.3})`);
+                        glowGrad.addColorStop(1, 'transparent');
+                        starsCtx.fillStyle = glowGrad;
+                        starsCtx.fill();
+                    }
+                });
+            }
+
+            // ===== Hearts Canvas =====
+            const heartsCanvas = $('#heartsCanvas');
+            const heartsCtx = heartsCanvas.getContext('2d');
+            let fallingHearts = [];
+            let burstParticles = [];
+
+            function resizeHeartsCanvas() {
+                heartsCanvas.width = window.innerWidth;
+                heartsCanvas.height = window.innerHeight;
+            }
+
+            function addFallingHeart() {
+                if (fallingHearts.length < 15) {
+                    fallingHearts.push({
+                        x: Math.random() * heartsCanvas.width,
+                        y: -20,
+                        size: Math.random() * 8 + 6,
+                        speed: Math.random() * 1 + 0.5,
+                        sway: Math.random() * 2 - 1,
+                        alpha: Math.random() * 0.4 + 0.2,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.02
+                    });
+                }
+            }
+
+            function drawHeart(ctx, x, y, size, alpha, rotation) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+                ctx.beginPath();
+                ctx.moveTo(0, size * 0.3);
+                ctx.bezierCurveTo(-size, -size * 0.3, -size, -size, 0, -size * 0.5);
+                ctx.bezierCurveTo(size, -size, size, -size * 0.3, 0, size * 0.3);
+                ctx.fillStyle = `rgba(255, 107, 157, ${alpha})`;
+                ctx.shadowColor = 'rgba(255, 107, 157, 0.5)';
+                ctx.shadowBlur = 10;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function updateFallingHearts() {
+                fallingHearts = fallingHearts.filter(h => {
+                    h.y += h.speed;
+                    h.x += Math.sin(h.y * 0.02) * h.sway;
+                    h.rotation += h.rotSpeed;
+                    return h.y < heartsCanvas.height + 30;
+                });
+            }
+
+            function drawFallingHearts() {
+                heartsCtx.clearRect(0, 0, heartsCanvas.width, heartsCanvas.height);
+
+                fallingHearts.forEach(h => {
+                    drawHeart(heartsCtx, h.x, h.y, h.size, h.alpha, h.rotation);
+                });
+
+                burstParticles = burstParticles.filter(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.1;
+                    p.alpha -= 0.015;
+                    p.rotation += p.rotSpeed;
+
+                    if (p.alpha > 0) {
+                        drawHeart(heartsCtx, p.x, p.y, p.size, p.alpha, p.rotation);
+                        return true;
+                    }
+                    return false;
+                });
+            }
+
+            function createBurst(x, y) {
+                for (let i = 0; i < 25; i++) {
+                    const angle = (Math.PI * 2 / 25) * i + Math.random() * 0.3;
+                    const speed = Math.random() * 6 + 3;
+                    burstParticles.push({
+                        x, y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - 2,
+                        size: Math.random() * 10 + 8,
+                        alpha: 1,
+                        rotation: Math.random() * Math.PI * 2,
+                        rotSpeed: (Math.random() - 0.5) * 0.1
+                    });
+                }
+            }
+
+            // ===== Particle Heart =====
+            const heartCanvas = $('#heartCanvas');
+            const heartCtx = heartCanvas.getContext('2d');
+            let heartParticles = [];
+
+            function initHeartCanvas() {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = heartCanvas.getBoundingClientRect();
+                heartCanvas.width = rect.width * dpr;
+                heartCanvas.height = rect.height * dpr;
+                heartCtx.scale(dpr, dpr);
+                initHeartParticles(rect.width, rect.height);
+            }
+
+            function heartShape(t, scale) {
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                return { x: x * scale, y: y * scale };
+            }
+
+            function initHeartParticles(w, h) {
+                heartParticles = [];
+                const count = 80;
+                const scale = Math.min(w, h) / 40;
+
+                for (let i = 0; i < count; i++) {
+                    const t = (Math.PI * 2 / count) * i;
+                    const pos = heartShape(t, scale);
+                    heartParticles.push({
+                        baseX: w / 2 + pos.x,
+                        baseY: h / 2 + pos.y,
+                        x: w / 2 + pos.x,
+                        y: h / 2 + pos.y,
+                        r: Math.random() * 2 + 2,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            function drawHeartParticles(time) {
+                const rect = heartCanvas.getBoundingClientRect();
+                heartCtx.clearRect(0, 0, rect.width, rect.height);
+
+                const pulse = Math.sin(time * 0.002) * 0.08 + 1;
+
+                heartParticles.forEach(p => {
+                    const dx = p.baseX - rect.width / 2;
+                    const dy = p.baseY - rect.height / 2;
+                    p.x = rect.width / 2 + dx * pulse + Math.sin(time * 0.003 + p.phase) * 2;
+                    p.y = rect.height / 2 + dy * pulse + Math.cos(time * 0.003 + p.phase) * 2;
+
+                    const glow = Math.sin(time * 0.004 + p.phase) * 0.3 + 0.7;
+
+                    heartCtx.beginPath();
+                    heartCtx.arc(p.x, p.y, p.r * glow, 0, Math.PI * 2);
+                    heartCtx.fillStyle = `rgba(255, 107, 157, ${0.8 * glow})`;
+                    heartCtx.shadowColor = 'rgba(255, 107, 157, 0.8)';
+                    heartCtx.shadowBlur = 15;
+                    heartCtx.fill();
+                });
+
+                const centerGrad = heartCtx.createRadialGradient(
+                    rect.width / 2, rect.height / 2, 0,
+                    rect.width / 2, rect.height / 2, rect.width * 0.4
+                );
+                centerGrad.addColorStop(0, `rgba(255, 107, 157, ${0.15 * pulse})`);
+                centerGrad.addColorStop(1, 'transparent');
+                heartCtx.fillStyle = centerGrad;
+                heartCtx.fillRect(0, 0, rect.width, rect.height);
+            }
+
+            // ===== Animation Loop =====
+            let lastTime = 0;
+            let heartSpawnTimer = 0;
+            let animationStarted = false;
+
+            function animate(time) {
+                if (!animationStarted) return;
+
+                const delta = time - lastTime;
+                lastTime = time;
+
+                drawStars(time);
+
+                heartSpawnTimer += delta;
+                if (heartSpawnTimer > 800) {
+                    addFallingHeart();
+                    heartSpawnTimer = 0;
+                }
+                updateFallingHearts();
+                drawFallingHearts();
+
+                drawHeartParticles(time);
+
+                requestAnimationFrame(animate);
+            }
+
+            function initAnimations() {
+                animationStarted = true;
+                requestAnimationFrame(animate);
+            }
+
+            // ===== Sections reveal =====
+            function revealSections() {
+                const sections = [
+                    { id: 'section1', delay: 300 },
+                    { id: 'section2', delay: 2000 },
+                    { id: 'section3', delay: 4500 },
+                    { id: 'section4', delay: 7000 },
+                    { id: 'section5', delay: 9500 },
+                    { id: 'section6', delay: 10500 }
+                ];
+
+                sections.forEach(s => {
+                    setTimeout(() => {
+                        const el = $('#' + s.id);
+                        if (el) el.classList.add('visible');
+                    }, s.delay);
+                });
+
+                setTimeout(() => {
+                    $('#heartContainer').style.opacity = '1';
+                }, 500);
+            }
+
+            // ===== Parallax =====
+            function handleOrientation(e) {
+                if (e.gamma !== null && e.beta !== null) {
+                    parallaxX = (e.gamma / 45) * 0.5;
+                    parallaxY = ((e.beta - 45) / 45) * 0.5;
+                    parallaxX = Math.max(-1, Math.min(1, parallaxX));
+                    parallaxY = Math.max(-1, Math.min(1, parallaxY));
+                }
+            }
+
+            function handleMouseMove(e) {
+                parallaxX = (e.clientX / window.innerWidth - 0.5) * 2;
+                parallaxY = (e.clientY / window.innerHeight - 0.5) * 2;
+            }
+
+            // ===== Main button =====
+            const mainBtn = $('#mainBtn');
+            const letterCard = $('#letterCard');
+            const burstOverlay = $('#burstOverlay');
+
+            mainBtn.addEventListener('click', () => {
+                vibrate(50);
+                burstOverlay.classList.add('active');
+                setTimeout(() => burstOverlay.classList.remove('active'), 1000);
+                createBurst(window.innerWidth / 2, window.innerHeight / 2);
+                letterCard.classList.add('show');
+                letterCard.classList.add('visible');
+                setTimeout(() => {
+                    letterCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+                mainBtn.style.display = 'none';
+            });
+
+            // ===== Hug button =====
+            const hugBtn = $('#hugBtn');
+            const warmWave = $('#warmWave');
+            const hugNotification = $('#hugNotification');
+
+            hugBtn.addEventListener('click', () => {
+                vibrate([30, 50, 30]);
+                warmWave.classList.add('active');
+                setTimeout(() => warmWave.classList.remove('active'), 1500);
+                hugNotification.classList.add('show');
+                setTimeout(() => hugNotification.classList.remove('show'), 2000);
+            });
+
+            // ===== Easter egg =====
+            const heartContainer = $('#heartContainer');
+            const easterEgg = $('#easterEgg');
+            let longPressTimer = null;
+
+            function startLongPress() {
+                longPressTimer = setTimeout(() => {
+                    vibrate(100);
+                    easterEgg.classList.add('show');
+                    for (let i = 0; i < 12; i++) {
+                        setTimeout(() => createSparkle(heartContainer), i * 80);
+                    }
+                    setTimeout(() => easterEgg.classList.remove('show'), 3000);
+                }, 800);
+            }
+
+            function endLongPress() {
+                if (longPressTimer) {
+                    clearTimeout(longPressTimer);
+                    longPressTimer = null;
+                }
+            }
+
+            function createSparkle(container) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                const rect = container.getBoundingClientRect();
+                sparkle.style.left = (Math.random() * rect.width) + 'px';
+                sparkle.style.top = (Math.random() * rect.height) + 'px';
+                container.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+
+            heartContainer.addEventListener('touchstart', startLongPress, { passive: true });
+            heartContainer.addEventListener('touchend', endLongPress);
+            heartContainer.addEventListener('touchcancel', endLongPress);
+            heartContainer.addEventListener('mousedown', startLongPress);
+            heartContainer.addEventListener('mouseup', endLongPress);
+            heartContainer.addEventListener('mouseleave', endLongPress);
+
+            // ===== Cute Cat =====
+            const cuteCat = $('#cuteCat');
+            const catHeart = $('#catHeart');
+            const catMessage = $('#catMessage');
+
+            const catMessages = [
+                'Мяу! Люблю тебя~ 💖',
+                'Ты самая лучшая! 🌟',
+                'Мур-мур~ 😻',
+                'Обнимашки! 💕',
+                'Ты супер! ✨',
+                'Мяу-мяу! 💗',
+                'Ты моя звездочка! ⭐'
+            ];
+
+            let catClickCount = 0;
+
+            cuteCat.addEventListener('click', () => {
+                vibrate(30);
+                catHeart.classList.remove('show');
+                void catHeart.offsetWidth;
+                catHeart.classList.add('show');
+                catClickCount++;
+                catMessage.textContent = catMessages[catClickCount % catMessages.length];
+                catMessage.classList.add('show');
+                setTimeout(() => catMessage.classList.remove('show'), 2500);
+            });
+
+            // ===== Init =====
+            function init() {
+                resizeStarsCanvas();
+                resizeHeartsCanvas();
+                initHeartCanvas();
+
+                $('#heartContainer').style.opacity = '0';
+                $('#heartContainer').style.transition = 'opacity 1s ease';
+
+                window.addEventListener('resize', throttle(() => {
+                    resizeStarsCanvas();
+                    resizeHeartsCanvas();
+                    initHeartCanvas();
+                }, 200));
+
+                if (window.DeviceOrientationEvent) {
+                    window.addEventListener('deviceorientation', throttle(handleOrientation, 50), { passive: true });
+                }
+                window.addEventListener('mousemove', throttle(handleMouseMove, 50), { passive: true });
+
+                // Pre-draw stars for intro background
+                drawStars(0);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+
+</html>
